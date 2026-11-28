@@ -1,318 +1,402 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KoboTrack — Gestionnaire de Budget & Objectif d'Épargne</title>
-  <!-- Importation de la police moderne Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Feuille de style principale -->
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="document.title">KoboTrack — Gestionnaire de budget et objectif d’épargne</title>
+    <!-- Importation de la police moderne Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Feuille de style principale -->
+    <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
-  <!-- ==================== EN-TÊTE (HEADER) ==================== -->
-  <header id="app-header" class="app-header hidden">
-    <div class="container header-content">
-      <div class="brand">
-        <span class="brand-logo" aria-hidden="true">◈</span>
-        <h1>KoboTrack</h1>
-      </div>
+    <!-- ==================== EN-TÊTE (HEADER) ==================== -->
+    <header id="app-header" class="app-header hidden">
+        <div class="container header-content">
+            <!-- Le bouton de marque ouvre la navigation latérale. -->
+            <button id="sidebar-toggle" class="brand brand-toggle" type="button" aria-expanded="false"
+                aria-controls="app-sidebar" data-i18n-aria-label="sidebar.open" aria-label="Ouvrir la navigation">
+                <span class="brand-logo" aria-hidden="true">◈</span>
+                <span class="brand-name">KoboTrack</span>
+                <svg class="brand-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 7h16M4 12h16M4 17h16"></path>
+                </svg>
+            </button>
 
-      <div class="header-controls">
-        <a class="btn-primary header-transaction-link" href="#new-transaction-section">Nouvelle transaction</a>
-        <button id="edit-profile-btn" class="btn-secondary header-profile-link" type="button">Modifier mon profil</button>
-
-        <!-- Bouton de bascule Mode Clair / Mode Sombre -->
-        <button id="theme-toggle" class="btn-icon" type="button" aria-label="Changer le thème" title="Mode Clair / Sombre">
-          🌙
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="onboarding-view" class="onboarding-shell hidden" aria-labelledby="onboarding-title">
-    <div class="onboarding-content">
-      <div class="onboarding-brand">
-        <span class="brand-logo" aria-hidden="true">◈</span>
-        <span>KoboTrack</span>
-      </div>
-      <section class="card onboarding-card">
-        <span id="onboarding-badge" class="badge badge-primary">Ton espace commence ici</span>
-        <h1 id="onboarding-title">Faisons de ton objectif une réalité.</h1>
-        <p id="onboarding-intro" class="onboarding-intro">Présente-toi et choisis l’objectif que tu veux atteindre. Tu pourras le modifier à tout moment.</p>
-
-        <form id="onboarding-form" novalidate>
-          <div class="form-group">
-            <label for="onboarding-name">Comment t’appelles-tu ?</label>
-            <input id="onboarding-name" type="text" autocomplete="given-name" placeholder="Ex. Amina" required minlength="2" aria-describedby="onboarding-error" />
-          </div>
-          <div class="form-group">
-            <label for="onboarding-goal-title">Quel est ton objectif ?</label>
-            <input id="onboarding-goal-title" type="text" placeholder="Ex. Financer une formation" required minlength="2" aria-describedby="onboarding-error" />
-          </div>
-          <div class="form-group">
-            <label for="onboarding-currency">Dans quelle devise souhaites-tu épargner ?</label>
-            <select id="onboarding-currency" required aria-describedby="onboarding-error"></select>
-            <small id="onboarding-currency-note" class="onboarding-currency-note hidden">La devise ne peut pas être modifiée ici, car tes transactions existantes utilisent cette unité.</small>
-          </div>
-          <div class="form-group">
-            <label for="onboarding-goal-amount">Montant à atteindre (<span id="onboarding-currency-label">FCFA</span>)</label>
-            <input id="onboarding-goal-amount" type="number" min="10" step="any" placeholder="Ex. 500" required aria-describedby="onboarding-error" />
-          </div>
-          <p id="onboarding-error" class="onboarding-error" role="alert"></p>
-          <button id="onboarding-submit" type="submit" class="btn-primary btn-block">Créer mon espace</button>
-          <button id="onboarding-cancel" type="button" class="btn-secondary btn-block onboarding-cancel hidden">Annuler</button>
-        </form>
-      </section>
-    </div>
-  </main>
-
-  <!-- ==================== CONTENU PRINCIPAL ==================== -->
-  <main id="dashboard-view" class="container main-layout hidden">
-    <p id="welcome-message" class="dashboard-welcome"></p>
-
-    <!-- SECTION 1 : CARTE OBJECTIF D'ÉPARGNE (HERO CARD) -->
-    <section class="card goal-card animate-enter" style="--delay: 0.05s;" aria-labelledby="goal-section-title">
-      <div class="goal-header">
-        <div>
-          <span class="badge badge-primary">Objectif Principal</span>
-          <h2 id="goal-section-title" contenteditable="true" title="Clique pour modifier le titre">
-            Objectif d’épargne
-          </h2>
-        </div>
-        <div class="goal-target-actions">
-          <button id="edit-goal-target-btn" class="btn-primary goal-target-edit-btn" type="button" aria-expanded="false" aria-controls="goal-target-editor">
-            Modifier le montant cible
-          </button>
-          <div id="goal-target-editor" class="goal-target-editor hidden">
-            <form id="goal-target-form" novalidate>
-              <label for="goal-amount-input">Nouveau montant (<span id="target-currency-label">FCFA</span>)</label>
-              <div class="goal-target-editor-controls">
-                <input type="number" id="goal-amount-input" min="10" step="any" value="500" required aria-describedby="goal-target-error" />
-                <button class="btn-primary goal-target-save-btn" type="submit">Enregistrer</button>
-                <button id="cancel-goal-target-btn" class="btn-secondary" type="button">Annuler</button>
-              </div>
-              <p id="goal-target-error" class="error-msg" role="alert"></p>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <!-- Chiffres clés de progression -->
-      <div class="goal-metrics">
-        <div class="goal-target-value">
-          <span class="goal-target-label">Montant cible</span>
-          <strong id="target-amount-display" class="amount-xl">500 FCFA</strong>
-        </div>
-        <span id="goal-percentage" class="percentage-badge">0.0%</span>
-      </div>
-
-      <!-- Barre de progression animée avec reflet lumineux -->
-      <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-        <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
-      </div>
-
-      <!-- Message de motivation dynamique -->
-      <p id="goal-message" class="goal-feedback">Commence par enregistrer ta première entrée d'argent pour lancer le compteur.</p>
-      <p id="milestone-message" class="milestone-message hidden" role="status" aria-live="polite"></p>
-    </section>
-
-    <!-- SECTION 2 : CARTES DE RÉSUMÉ FINANCIER -->
-    <section class="summary-grid" aria-label="Résumé financier">
-      <article class="card summary-card animate-enter" style="--delay: 0.12s;">
-        <div class="summary-header-row">
-          <span class="summary-label">Solde Disponible</span>
-          <button id="balance-visibility-toggle" class="btn-icon balance-visibility-toggle" type="button" aria-label="Masquer le solde disponible" aria-pressed="false" title="Masquer le solde disponible">
-            <svg class="visibility-icon visibility-icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="visibility-icon visibility-icon-hide hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
-              <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"></path>
-            </svg>
-          </button>
-        </div>
-        <strong id="balance-amount" class="summary-value tabular">0 FCFA</strong>
-        <span class="summary-sub">Dans ta devise d’épargne</span>
-      </article>
-
-      <article class="card summary-card income-card animate-enter" style="--delay: 0.18s;">
-        <span class="summary-label">Total Revenus</span>
-        <strong id="income-amount" class="summary-value text-success tabular">+ 0 FCFA</strong>
-        <span class="summary-sub">Entrées cumulées</span>
-      </article>
-
-      <article id="expense-card-container" class="card summary-card expense-card animate-enter" style="--delay: 0.24s;">
-        <div class="summary-header-row">
-          <span class="summary-label">Total Dépenses</span>
-          <span id="expense-alert-badge" class="badge badge-danger hidden">Seuil &gt; 70%</span>
-        </div>
-        <strong id="expense-amount" class="summary-value text-danger tabular">- 0 FCFA</strong>
-        <span id="expense-ratio" class="summary-sub">0% des revenus</span>
-      </article>
-    </section>
-
-    <!-- Bouton d’accès à la section du convertisseur de devises -->
-    <div class="converter-access">
-      <button id="converter-toggle" class="btn-primary" type="button" aria-expanded="false" aria-controls="converter-section">
-        Convertisseur de devise
-      </button>
-    </div>
-
-    <!-- Section du convertisseur, affichée à la demande -->
-    <section id="converter-section" class="card converter-card hidden" aria-labelledby="converter-title">
-      <div class="converter-header">
-        <div>
-          <h3 id="converter-title">Convertisseur de devises</h3>
-          <p id="converter-rate" class="summary-sub"></p>
-          <p id="currency-rate-status" class="summary-sub" role="status" aria-live="polite">Chargement des taux de change…</p>
-        </div>
-        <div class="converter-header-controls">
-          <button id="converter-swap" class="btn-icon swap-button" type="button" aria-label="Inverser les devises" title="Inverser les devises">
-            ⇄
-          </button>
-        </div>
-      </div>
-      <div class="converter-fields">
-        <div class="form-group">
-          <label for="converter-amount">Montant à convertir</label>
-          <input type="number" id="converter-amount" min="0" step="any" value="1" inputmode="decimal" />
-        </div>
-        <div class="form-group">
-          <label for="converter-from">De</label>
-          <select id="converter-from"></select>
-        </div>
-        <div class="form-group">
-          <label for="converter-to">Vers</label>
-          <select id="converter-to"></select>
-        </div>
-        <div class="form-group">
-          <label for="converter-result">Résultat</label>
-          <output id="converter-result" class="converter-result" for="converter-amount converter-from converter-to"></output>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3 : GRAPHIQUE DE RÉPARTITION DES DÉPENSES (CANVAS NATIF) -->
-    <section class="card chart-section animate-enter" style="--delay: 0.30s;" aria-labelledby="chart-title">
-      <div class="chart-header">
-        <h3 id="chart-title">Répartition des Dépenses par Catégorie</h3>
-        <span id="chart-total-label" class="summary-sub tabular">Total : 0 FCFA</span>
-      </div>
-
-      <div class="chart-container">
-        <!-- Zone de dessin HTML5 Canvas -->
-        <div class="canvas-wrapper">
-          <canvas id="expenses-donut-chart" width="220" height="220" aria-label="Graphique en anneau des dépenses"></canvas>
-        </div>
-
-        <!-- Légende générée dynamiquement en JavaScript -->
-        <ul id="chart-legend" class="chart-legend"></ul>
-      </div>
-    </section>
-
-    <!-- SECTION 4 : FORMULAIRE ET HISTORIQUE (2 COLONNES SUR DESKTOP) -->
-    <div class="workspace-grid">
-
-      <!-- Colonne Gauche : Formulaire d'ajout -->
-      <section id="new-transaction-section" class="card form-card animate-enter" style="--delay: 0.36s;" aria-labelledby="form-title" tabindex="-1">
-        <h3 id="form-title">Nouvelle Transaction</h3>
-        <form id="transaction-form" novalidate>
-          
-          <div class="form-group">
-            <label for="tx-desc">Description</label>
-            <input type="text" id="tx-desc" placeholder="Ex: Vente site vitrine, Transport..." required />
-            <small id="error-desc" class="error-msg"></small>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="tx-amount">Montant (<span id="transaction-currency-label">FCFA</span>)</label>
-              <input type="number" id="tx-amount" placeholder="Ex: 25000" min="1" step="1" required />
-              <small id="error-amount" class="error-msg"></small>
+            <!-- Les seuls contrôles conservés à droite sont la langue et le thème. -->
+            <div class="header-controls">
+                <label class="sr-only" for="language-select" data-i18n="language.label">Choisir la langue</label>
+                <select id="language-select" class="language-select" data-language-select
+                    data-i18n-aria-label="language.label" aria-label="Choisir la langue">
+                    <option value="fr">FR</option>
+                    <option value="en">EN</option>
+                    <option value="es">ES</option>
+                    <option value="de">DE</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button id="theme-toggle" class="btn-icon" type="button" data-i18n-aria-label="header.theme"
+                    data-i18n-title="header.theme" aria-label="Changer le thème" title="Changer le thème">
+                    🌙
+                </button>
             </div>
+        </div>
+    </header>
 
-            <div class="form-group">
-              <label for="tx-type">Type</label>
-              <select id="tx-type">
-                <option value="income">Revenu (+)</option>
-                <option value="expense">Dépense (-)</option>
-              </select>
+    <!-- Navigation latérale : les actions réutilisent les flux existants de l’application. -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="app-sidebar" class="app-sidebar" aria-hidden="true" inert
+        data-i18n-aria-label="header.navigation" aria-label="Navigation principale">
+        <div class="sidebar-header">
+            <button id="sidebar-brand-close" class="sidebar-brand" type="button"
+                data-i18n-aria-label="sidebar.close" aria-label="Fermer la navigation">
+                <span class="brand-logo" aria-hidden="true">◈</span>
+                <span class="sidebar-brand-name">KoboTrack</span>
+            </button>
+            <button id="sidebar-close" class="sidebar-close" type="button" data-i18n-aria-label="sidebar.close"
+                aria-label="Fermer la navigation">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+            </button>
+        </div>
+        <nav class="sidebar-nav" data-i18n-aria-label="header.navigation" aria-label="Navigation principale">
+            <button id="edit-profile-btn" class="sidebar-link header-profile-link" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                </svg>
+                <span data-i18n="header.editProfile">Modifier mon profil</span>
+            </button>
+            <button id="sidebar-transaction-link" class="sidebar-link" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 5v14M5 12h14"></path>
+                    <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                </svg>
+                <span data-i18n="header.addTransaction">Nouvelle transaction</span>
+            </button>
+        </nav>
+    </aside>
+
+    <main id="onboarding-view" class="onboarding-shell hidden" aria-labelledby="onboarding-title">
+        <div class="onboarding-content">
+            <div class="onboarding-brand hero-enter" style="--entry-delay: 0.04s;">
+                <span class="brand-logo" aria-hidden="true">◈</span>
+                <span>KoboTrack</span>
             </div>
-          </div>
+            <section class="card onboarding-card hero-card-enter">
+                <span id="onboarding-badge" class="badge badge-primary hero-enter" style="--entry-delay: 0.1s;" data-i18n="onboarding.badge">Ton espace commence ici</span>
+                <h1 id="onboarding-title" class="hero-enter" style="--entry-delay: 0.18s;" data-i18n="onboarding.title">Faisons de ton objectif une réalité.</h1>
+                <p id="onboarding-intro" class="onboarding-intro hero-enter" style="--entry-delay: 0.26s;" data-i18n="onboarding.intro">Présente-toi et choisis l’objectif que tu veux
+                    atteindre. Tu pourras le modifier à tout moment.</p>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label for="tx-category">Catégorie</label>
-              <select id="tx-category">
-                <option value="Salaire / Freelance">Salaire / Freelance</option>
-                <option value="Épargne dédiée">Épargne dédiée</option>
-                <option value="Alimentation">Alimentation</option>
-                <option value="Transport">Transport</option>
-                <option value="Abonnements">Abonnements</option>
-                <option value="__add_category__">+ Ajouter une catégorie…</option>
-              </select>
-              <small id="error-category" class="error-msg"></small>
-              <div id="custom-category-panel" class="custom-category-panel hidden">
-                <label for="custom-category-name">Nom de la nouvelle catégorie</label>
-                <div class="custom-category-controls">
-                  <input id="custom-category-name" type="text" maxlength="40" placeholder="Ex. Santé" />
-                  <button id="add-category-btn" class="btn-primary" type="button">Ajouter</button>
+                <form id="onboarding-form" class="onboarding-form" novalidate>
+                    <div class="form-group hero-enter" style="--entry-delay: 0.34s;">
+                        <label for="onboarding-name" data-i18n="onboarding.name">Comment t’appelles-tu ?</label>
+                        <input id="onboarding-name" type="text" autocomplete="given-name"
+                            data-i18n-placeholder="onboarding.namePlaceholder" placeholder="Ex. Amina"
+                            required minlength="2" aria-describedby="onboarding-error" />
+                    </div>
+                    <div class="form-group hero-enter" style="--entry-delay: 0.4s;">
+                        <label for="onboarding-goal-title" data-i18n="onboarding.goal">Quel est ton objectif ?</label>
+                        <input id="onboarding-goal-title" type="text"
+                            data-i18n-placeholder="onboarding.goalPlaceholder" placeholder="Ex. Financer une formation" required
+                            minlength="2" aria-describedby="onboarding-error" />
+                    </div>
+                    <div class="form-group hero-enter" style="--entry-delay: 0.46s;">
+                        <label for="onboarding-currency" data-i18n="onboarding.currency">Dans quelle devise souhaites-tu épargner ?</label>
+                        <select id="onboarding-currency" required aria-describedby="onboarding-error"></select>
+                        <small id="onboarding-currency-note" class="onboarding-currency-note hidden" data-i18n="onboarding.currencyNote">La devise ne peut
+                            pas être modifiée ici, car tes transactions existantes utilisent cette unité.</small>
+                    </div>
+                    <div class="form-group hero-enter" style="--entry-delay: 0.52s;">
+                        <label for="onboarding-goal-amount"><span data-i18n="onboarding.amount">Montant à atteindre</span> (<span
+                                id="onboarding-currency-label">FCFA</span>)</label>
+                        <input id="onboarding-goal-amount" type="number" min="10" step="any"
+                            data-i18n-placeholder="onboarding.amountPlaceholder" placeholder="Ex. 500"
+                            required aria-describedby="onboarding-error" />
+                    </div>
+                    <p id="onboarding-error" class="onboarding-error" role="alert"></p>
+                    <button id="onboarding-submit" type="submit" class="btn-primary btn-block hero-enter"
+                        data-i18n="onboarding.create" style="--entry-delay: 0.6s;">Créer mon espace</button>
+                    <button id="onboarding-cancel" type="button"
+                        class="btn-secondary btn-block onboarding-cancel hidden" data-i18n="common.cancel">Annuler</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main id="dashboard-view" class="container main-layout hidden">
+        <p id="welcome-message" class="dashboard-welcome"></p>
+
+        <!-- SECTION 1 : CARTE OBJECTIF D'ÉPARGNE (HERO CARD) -->
+        <section class="card goal-card animate-enter" style="--delay: 0.05s;" aria-labelledby="goal-section-title">
+            <div class="goal-header">
+                <div>
+                    <span class="badge badge-primary" data-i18n="goal.badge">Objectif principal</span>
+                    <h2 id="goal-section-title" contenteditable="true" data-i18n="goal.defaultTitle"
+                        data-i18n-title="goal.editTitle" title="Clique pour modifier le titre">
+                        Objectif d’épargne
+                    </h2>
                 </div>
-                <small id="custom-category-error" class="error-msg" role="alert"></small>
-              </div>
+                <div class="goal-target-actions">
+                    <button id="edit-goal-target-btn" class="btn-primary goal-target-edit-btn" type="button"
+                        aria-expanded="false" aria-controls="goal-target-editor">
+                        <span data-i18n="goal.editTarget">Modifier le montant cible</span>
+                    </button>
+                    <div id="goal-target-editor" class="goal-target-editor hidden">
+                        <form id="goal-target-form" novalidate>
+                            <label for="goal-amount-input"><span data-i18n="goal.target">Nouveau montant</span> (<span
+                                    id="target-currency-label">FCFA</span>)</label>
+                            <div class="goal-target-editor-controls">
+                                <input type="number" id="goal-amount-input" min="10" step="any" value="500" required
+                                    aria-describedby="goal-target-error" />
+                                <button class="btn-primary goal-target-save-btn" type="submit" data-i18n="common.save">Enregistrer</button>
+                                <button id="cancel-goal-target-btn" class="btn-secondary" type="button" data-i18n="common.cancel">Annuler</button>
+                            </div>
+                            <p id="goal-target-error" class="error-msg" role="alert"></p>
+                        </form>
+                    </div>
+                </div>
             </div>
 
-          </div>
+            <!-- Chiffres clés de progression -->
+            <div class="goal-metrics">
+                <div class="goal-target-value">
+                    <span class="goal-target-label" data-i18n="goal.amountTarget">Montant cible</span>
+                    <strong id="target-amount-display" class="amount-xl">500 FCFA</strong>
+                </div>
+                <span id="goal-percentage" class="percentage-badge">0.0%</span>
+            </div>
 
-          <div class="form-group transaction-date-field">
-            <label for="tx-date">Date</label>
-            <input type="date" id="tx-date" required />
-            <small id="error-date" class="error-msg"></small>
-          </div>
+            <!-- Barre de progression animée avec reflet lumineux -->
+            <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
 
-          <button type="submit" class="btn-primary btn-block">Ajouter la transaction</button>
-        </form>
-      </section>
+            <!-- Message de motivation dynamique -->
+            <p id="goal-message" class="goal-feedback" data-i18n="goal.startMessage">Commence par enregistrer ta première entrée d'argent pour lancer
+                le compteur.</p>
+            <p id="milestone-message" class="milestone-message hidden" role="status" aria-live="polite"></p>
+        </section>
 
-      <!-- Colonne Droite : Historique & Filtres -->
-      <section class="card history-card animate-enter" style="--delay: 0.42s;" aria-labelledby="history-title">
-        <div class="history-header">
-          <h3 id="history-title">Historique des opérations</h3>
-          <button id="reset-btn" type="button" class="btn-ghost-danger">Réinitialiser</button>
+        <!-- SECTION 2 : CARTES DE RÉSUMÉ FINANCIER -->
+        <section class="summary-grid" data-i18n-aria-label="summary.label" aria-label="Résumé financier">
+            <article class="card summary-card" data-scroll-reveal>
+                <div class="summary-header-row">
+                    <span class="summary-label" data-i18n="summary.balance">Solde disponible</span>
+                    <button id="balance-visibility-toggle" class="btn-icon balance-visibility-toggle" type="button"
+                        data-i18n-aria-label="summary.hideBalance" aria-label="Masquer le solde disponible" aria-pressed="false"
+                        data-i18n-title="summary.hideBalance" title="Masquer le solde disponible">
+                        <svg class="visibility-icon visibility-icon-show" viewBox="0 0 24 24" aria-hidden="true"
+                            focusable="false">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg class="visibility-icon visibility-icon-hide hidden" viewBox="0 0 24 24" aria-hidden="true"
+                            focusable="false">
+                            <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                            <path
+                                d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+                <strong id="balance-amount" class="summary-value tabular">0 FCFA</strong>
+                <span class="summary-sub" data-i18n="summary.currency">Dans ta devise d’épargne</span>
+            </article>
+
+            <article class="card summary-card income-card" data-scroll-reveal>
+                <span class="summary-label" data-i18n="summary.income">Total des revenus</span>
+                <strong id="income-amount" class="summary-value text-success tabular">+ 0 FCFA</strong>
+                <span class="summary-sub" data-i18n="summary.incomeSub">Entrées cumulées</span>
+            </article>
+
+            <article id="expense-card-container" class="card summary-card expense-card" data-scroll-reveal>
+                <div class="summary-header-row">
+                    <span class="summary-label" data-i18n="summary.expenses">Total des dépenses</span>
+                    <span id="expense-alert-badge" class="badge badge-danger hidden" data-i18n="summary.threshold">Seuil &gt; 70 %</span>
+                </div>
+                <strong id="expense-amount" class="summary-value text-danger tabular">- 0 FCFA</strong>
+                <span id="expense-ratio" class="summary-sub">0% des revenus</span>
+            </article>
+        </section>
+
+        <!-- Bouton d’accès à la section du convertisseur de devises -->
+        <div class="converter-access">
+            <button id="converter-toggle" class="btn-primary" type="button" aria-expanded="false"
+                aria-controls="converter-section">
+                <span data-i18n="converter.open">Convertisseur de devises</span>
+            </button>
         </div>
 
-        <!-- Barre de filtres -->
-        <div class="filters-bar">
-          <div class="filter-pills" role="group" aria-label="Filtrer par type">
-            <button type="button" class="pill active" data-filter-type="all">Tout</button>
-            <button type="button" class="pill" data-filter-type="income">Revenus</button>
-            <button type="button" class="pill" data-filter-type="expense">Dépenses</button>
-          </div>
+        <!-- Section du convertisseur, affichée à la demande -->
+        <section id="converter-section" class="card converter-card hidden" data-scroll-reveal aria-labelledby="converter-title">
+            <div class="converter-header">
+                <div>
+                    <h3 id="converter-title" data-i18n="converter.title">Convertisseur de devises</h3>
+                    <p id="converter-rate" class="summary-sub"></p>
+                    <p id="currency-rate-status" class="summary-sub" role="status" aria-live="polite" data-i18n="converter.rateLoading">Chargement des
+                        taux de change…</p>
+                </div>
+                <div class="converter-header-controls">
+                    <button id="converter-swap" class="btn-icon swap-button" type="button"
+                        data-i18n-aria-label="converter.swap" aria-label="Inverser les devises"
+                        data-i18n-title="converter.swap" title="Inverser les devises">
+                        ⇄
+                    </button>
+                </div>
+            </div>
+            <div class="converter-fields">
+                <div class="form-group">
+                    <label for="converter-amount" data-i18n="converter.amount">Montant à convertir</label>
+                    <input type="number" id="converter-amount" min="0" step="any" value="1" inputmode="decimal" />
+                </div>
+                <div class="form-group">
+                    <label for="converter-from" data-i18n="converter.from">De</label>
+                    <select id="converter-from"></select>
+                </div>
+                <div class="form-group">
+                    <label for="converter-to" data-i18n="converter.to">Vers</label>
+                    <select id="converter-to"></select>
+                </div>
+                <div class="form-group">
+                    <label for="converter-result" data-i18n="converter.result">Résultat</label>
+                    <output id="converter-result" class="converter-result"
+                        for="converter-amount converter-from converter-to"></output>
+                </div>
+            </div>
+        </section>
 
-          <select id="filter-category" aria-label="Filtrer par catégorie">
-            <option value="all">Toutes les catégories</option>
-            <option value="Salaire / Freelance">Salaire / Freelance</option>
-            <option value="Épargne dédiée">Épargne dédiée</option>
-            <option value="Alimentation">Alimentation</option>
-            <option value="Transport">Transport</option>
-            <option value="Abonnements">Abonnements</option>
-          </select>
+        <!-- SECTION 3 : GRAPHIQUE DE RÉPARTITION DES DÉPENSES (CANVAS NATIF) -->
+        <section class="card chart-section" data-scroll-reveal aria-labelledby="chart-title">
+            <div class="chart-header">
+                <h3 id="chart-title" data-i18n="chart.title">Répartition des dépenses par catégorie</h3>
+                <span id="chart-total-label" class="summary-sub tabular">Total : 0 FCFA</span>
+            </div>
+
+            <div class="chart-container">
+                <!-- Zone de dessin HTML5 Canvas -->
+                <div class="canvas-wrapper">
+                    <canvas id="expenses-donut-chart" width="220" height="220"
+                        data-i18n-aria-label="chart.accessibleLabel" aria-label="Graphique en anneau des dépenses"></canvas>
+                </div>
+
+                <!-- Légende générée dynamiquement en JavaScript -->
+                <ul id="chart-legend" class="chart-legend"></ul>
+            </div>
+        </section>
+
+        <!-- SECTION 4 : FORMULAIRE ET HISTORIQUE (2 COLONNES SUR DESKTOP) -->
+        <div class="workspace-grid">
+
+            <!-- Colonne Gauche : Formulaire d'ajout -->
+            <section id="new-transaction-section" class="card form-card" data-scroll-reveal
+                aria-labelledby="form-title" tabindex="-1">
+                <h3 id="form-title" data-i18n="transaction.title">Nouvelle transaction</h3>
+                <form id="transaction-form" novalidate>
+
+                    <div class="form-group">
+                        <label for="tx-desc" data-i18n="transaction.description">Description</label>
+                        <input type="text" id="tx-desc" data-i18n-placeholder="transaction.descriptionPlaceholder"
+                            placeholder="Ex. Vente de site web, transport…" required />
+                        <small id="error-desc" class="error-msg"></small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-amount"><span data-i18n="transaction.amount">Montant</span> (<span id="transaction-currency-label">FCFA</span>)</label>
+                            <input type="number" id="tx-amount" data-i18n-placeholder="transaction.amountPlaceholder"
+                                placeholder="Ex. 25000" min="1" step="1" required />
+                            <small id="error-amount" class="error-msg"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tx-type" data-i18n="transaction.type">Type</label>
+                            <select id="tx-type">
+                                <option value="income" data-i18n="transaction.income">Revenu (+)</option>
+                                <option value="expense" data-i18n="transaction.expense">Dépense (-)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-category" data-i18n="category.label">Catégorie</label>
+                            <select id="tx-category">
+                                <option value="Salaire / Freelance" data-i18n="category.salary">Salaire / Freelance</option>
+                                <option value="Épargne dédiée" data-i18n="category.savings">Épargne dédiée</option>
+                                <option value="Alimentation" data-i18n="category.food">Alimentation</option>
+                                <option value="Transport" data-i18n="category.transport">Transport</option>
+                                <option value="Abonnements" data-i18n="category.subscriptions">Abonnements</option>
+                                <option value="__add_category__" data-i18n="category.addOption">+ Ajouter une catégorie…</option>
+                            </select>
+                            <small id="error-category" class="error-msg"></small>
+                            <div id="custom-category-panel" class="custom-category-panel hidden">
+                                <label for="custom-category-name" data-i18n="category.customName">Nom de la nouvelle catégorie</label>
+                                <div class="custom-category-controls">
+                                    <input id="custom-category-name" type="text" maxlength="40"
+                                        data-i18n-placeholder="category.customPlaceholder" placeholder="Ex. Santé" />
+                                    <button id="add-category-btn" class="btn-primary" type="button" data-i18n="category.add">Ajouter</button>
+                                </div>
+                                <small id="custom-category-error" class="error-msg" role="alert"></small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group transaction-date-field">
+                        <label for="tx-date" data-i18n="transaction.date">Date</label>
+                        <input type="date" id="tx-date" required />
+                        <small id="error-date" class="error-msg"></small>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-block" data-i18n="transaction.submit">Ajouter la transaction</button>
+                </form>
+            </section>
+
+            <!-- Colonne Droite : Historique & Filtres -->
+            <section class="card history-card" data-scroll-reveal aria-labelledby="history-title">
+                <div class="history-header">
+                    <h3 id="history-title" data-i18n="history.title">Historique des opérations</h3>
+                    <button id="reset-btn" type="button" class="btn-ghost-danger" data-i18n="history.reset">Réinitialiser</button>
+                </div>
+
+                <!-- Barre de filtres -->
+                <div class="filters-bar">
+                    <div class="filter-pills" role="group" data-i18n-aria-label="history.filterType" aria-label="Filtrer par type">
+                        <button type="button" class="pill active" data-filter-type="all" data-i18n="history.all">Tout</button>
+                        <button type="button" class="pill" data-filter-type="income" data-i18n="history.income">Revenus</button>
+                        <button type="button" class="pill" data-filter-type="expense" data-i18n="history.expenses">Dépenses</button>
+                    </div>
+
+                    <select id="filter-category" data-i18n-aria-label="history.filterCategory" aria-label="Filtrer par catégorie">
+                        <option value="all" data-i18n="history.allCategories">Toutes les catégories</option>
+                        <option value="Salaire / Freelance" data-i18n="category.salary">Salaire / Freelance</option>
+                        <option value="Épargne dédiée" data-i18n="category.savings">Épargne dédiée</option>
+                        <option value="Alimentation" data-i18n="category.food">Alimentation</option>
+                        <option value="Transport" data-i18n="category.transport">Transport</option>
+                        <option value="Abonnements" data-i18n="category.subscriptions">Abonnements</option>
+                    </select>
+                </div>
+
+                <!-- Liste dynamique générée en JavaScript -->
+                <ul id="transaction-list" class="transaction-list"></ul>
+                <p id="empty-state" class="empty-state hidden" data-i18n="history.empty">Aucune transaction ne correspond à ce filtre.</p>
+            </section>
+
         </div>
+    </main>
 
-        <!-- Liste dynamique générée en JavaScript -->
-        <ul id="transaction-list" class="transaction-list"></ul>
-        <p id="empty-state" class="empty-state hidden">Aucune transaction ne correspond à ce filtre.</p>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- Script logique de l'application -->
-  <script src="script.js"></script>
+    <!-- Script logique de l'application -->
+    <script src="js/i18n.js"></script>
+    <script src="script.js"></script>
 </body>
+
 </html>
