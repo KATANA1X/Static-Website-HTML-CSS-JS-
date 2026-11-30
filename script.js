@@ -1,4 +1,8 @@
+/* Module principal : les fonctions de traduction sont importées pour garder les dépendances explicites et le démarrage sans variables globales. */
+import { getCurrentLanguage, translate } from './js/i18n.js';
+
 /* ==================== 1. ÉTAT DE L'APPLICATION & CONFIGURATION ==================== */
+/* Centralise les constantes, la configuration par défaut et les valeurs partagées pour que chaque rendu utilise une même source de vérité. */
 const STORAGE_KEY = 'kobotrack_data_v1';
 
 // Palette de couleurs du graphique en anneau
@@ -37,6 +41,7 @@ const DEFAULT_CURRENCY_CODES = [
 let exchangeRates = { USD: 1 };
 let exchangeRateStatus = 'loading';
 let exchangeRateUpdatedDate = null;
+let exchangeRatesRequested = false;
 let isEditingProfile = false;
 let appInitialized = false;
 const localizedMessages = new Map();
@@ -47,6 +52,8 @@ let appState = {
     transactions: [],
     customCategories: [],
     goalAmount: 500,
+    savingsRate: 20,
+    deadlineDate: '',
     currencyCode: 'XOF',
     goalTitle: 'Objectif d’épargne',
     userName: '',
@@ -71,8 +78,10 @@ let previousMetrics = {
 };
 
 /* ==================== 2. SÉLECTEURS DOM ==================== */
+/* Rassemble les nœuds HTML utilisés par les fonctions suivantes afin de rendre explicites leurs dépendances à l’interface. */
 const dom = {
     html: document.documentElement,
+    moduleFallback: document.getElementById('module-fallback'),
     appHeader: document.getElementById('app-header'),
     sidebar: document.getElementById('app-sidebar'),
     sidebarToggle: document.getElementById('sidebar-toggle'),
@@ -92,6 +101,8 @@ const dom = {
     onboardingCurrencyLabel: document.getElementById('onboarding-currency-label'),
     onboardingCurrencyNote: document.getElementById('onboarding-currency-note'),
     onboardingGoalAmount: document.getElementById('onboarding-goal-amount'),
+    onboardingSavingsRate: document.getElementById('onboarding-savings-rate'),
+    onboardingDeadline: document.getElementById('onboarding-deadline'),
     onboardingError: document.getElementById('onboarding-error'),
     onboardingSubmit: document.getElementById('onboarding-submit'),
     onboardingCancel: document.getElementById('onboarding-cancel'),
@@ -107,6 +118,20 @@ const dom = {
     cancelGoalTargetBtn: document.getElementById('cancel-goal-target-btn'),
     goalTargetError: document.getElementById('goal-target-error'),
     goalAmountInput: document.getElementById('goal-amount-input'),
+    savingsRateForm: document.getElementById('savings-rate-form'),
+    savingsPlanToggle: document.getElementById('savings-plan-toggle'),
+    savingsPlanToggleLabel: document.getElementById('savings-plan-toggle-label'),
+    savingsPlanPanel: document.getElementById('savings-plan-panel'),
+    dashboardSavingsRate: document.getElementById('dashboard-savings-rate'),
+    savingsRateError: document.getElementById('savings-rate-error'),
+    savingsRateTarget: document.getElementById('savings-rate-target'),
+    savingsRateProgress: document.getElementById('savings-rate-progress'),
+    deadlineForm: document.getElementById('deadline-form'),
+    dashboardDeadline: document.getElementById('dashboard-deadline'),
+    deadlineSummary: document.getElementById('deadline-summary'),
+    deadlineDaily: document.getElementById('deadline-daily'),
+    deadlineWeekly: document.getElementById('deadline-weekly'),
+    savingsAdviceStatus: document.getElementById('savings-advice-status'),
     targetCurrencyLabel: document.getElementById('target-currency-label'),
     targetAmountDisplay: document.getElementById('target-amount-display'),
     goalPercentage: document.getElementById('goal-percentage'),
@@ -139,6 +164,7 @@ const dom = {
     txType: document.getElementById('tx-type'),
     txCategory: document.getElementById('tx-category'),
     txDate: document.getElementById('tx-date'),
+    incomeSavingsSuggestion: document.getElementById('income-savings-suggestion'),
     errorDesc: document.getElementById('error-desc'),
     errorAmount: document.getElementById('error-amount'),
     errorDate: document.getElementById('error-date'),
@@ -155,6 +181,7 @@ const dom = {
 };
 
 /* ==================== 3. PERSISTANCE (LOCALSTORAGE) ==================== */
+/* Charge les anciennes et nouvelles préférences, contrôle leurs valeurs, puis écrit un instantané JSON cohérent dans le navigateur. */
 function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -162,6 +189,12 @@ function loadState() {
         appState = { ...appState, ...parsed };
         appState.onboardingComplete = parsed.onboardingComplete !== false;
         appState.balanceHidden = parsed.balanceHidden === true;
+        appState.savingsRate = Number.isFinite(Number(parsed.savingsRate))
+            ? Math.min(100, Math.max(0, Number(parsed.savingsRate)))
+            : 20;
+        appState.deadlineDate = /^\d{4}-\d{2}-\d{2}$/.test(parsed.deadlineDate || '')
+            ? parsed.deadlineDate
+            : '';
         if (!parsed.currencyCode) {
             appState.currencyCode = 'XOF';
             appState.goalAmount = Number.isFinite(parsed.goalAmount)
@@ -199,6 +232,8 @@ function saveState() {
         transactions: appState.transactions,
         customCategories: appState.customCategories,
         goalAmount: appState.goalAmount,
+        savingsRate: appState.savingsRate,
+        deadlineDate: appState.deadlineDate,
         currencyCode: appState.currencyCode,
         goalTitle: appState.goalTitle,
         userName: appState.userName,
@@ -211,6 +246,7 @@ function saveState() {
 }
 
 /* ==================== 4. UTILITAIRES DE FORMATAGE & ANIMATION ==================== */
+/* Regroupe le formatage dépendant de la langue, les messages d’erreur localisés, les options partagées et les animations numériques. */
 function formatCurrency(amount, currency) {
     const locale = getCurrentLanguage();
     const maximumFractionDigits = new Intl.NumberFormat(locale, {
@@ -319,6 +355,8 @@ function updateExchangeRateStatus() {
 }
 
 async function loadExchangeRates() {
+    if (exchangeRatesRequested || exchangeRateStatus === 'loaded') return;
+    exchangeRatesRequested = true;
     exchangeRateStatus = 'loading';
     updateExchangeRateStatus();
     try {
@@ -341,6 +379,7 @@ async function loadExchangeRates() {
         updateExchangeRateStatus();
         renderCurrencyConverter();
     } catch (error) {
+        exchangeRatesRequested = false;
         exchangeRateStatus = 'error';
         updateExchangeRateStatus();
         console.error('Impossible de charger les taux de change.', error);
@@ -378,6 +417,7 @@ function animateNumber(element, startVal, endVal, formatter, duration = 550) {
 }
 
 /* ==================== 5. CALCULS FINANCIERS ==================== */
+/* Dérive les sommes de revenus et dépenses depuis les transactions; les objectifs d’épargne et de délai sont calculés à partir de ces métriques. */
 function calculateMetrics() {
     let totalIncome = 0;
     let totalExpense = 0;
@@ -401,12 +441,113 @@ function calculateMetrics() {
         totalExpense,
         balance,
         effectiveSavings,
+        recommendedSavings: totalIncome * appState.savingsRate / 100,
         percentage: clampedPercentage,
         expenseRatio
     };
 }
 
+/* Convertit une date ISO en UTC pour éviter les écarts d’un jour causés par les fuseaux horaires locaux. */
+function getDaysUntilDeadline(deadlineDate) {
+    if (!deadlineDate) return null;
+    const [year, month, day] = deadlineDate.split('-').map(Number);
+    const deadline = Date.UTC(year, month - 1, day);
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((deadline - today) / 86400000);
+}
+
+/* Fournit une date locale stable pour les limites de saisie sans dépendre du fuseau UTC du navigateur. */
+function getLocalDateString(date = new Date()) {
+    const localDate = new Date(date);
+    localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset());
+    return localDate.toISOString().slice(0, 10);
+}
+
+/* Calcule et affiche la cible d’épargne fondée sur les revenus, le rythme de l’échéance et un conseil prioritaire contextualisé. */
+function renderSavingsPlan(metrics) {
+    const recommendedSavings = metrics.recommendedSavings;
+    const savingsProgress = recommendedSavings > 0
+        ? Math.min(100, metrics.effectiveSavings / recommendedSavings * 100)
+        : 0;
+    dom.savingsRateTarget.textContent = translate('savings.rateTarget', {
+        amount: formatCurrency(recommendedSavings, appState.currencyCode)
+    });
+    dom.savingsRateProgress.textContent = translate('savings.rateProgress', {
+        saved: formatCurrency(metrics.effectiveSavings, appState.currencyCode),
+        progress: savingsProgress.toFixed(1)
+    });
+
+    const daysRemaining = getDaysUntilDeadline(appState.deadlineDate);
+    if (daysRemaining === null) {
+        dom.deadlineSummary.textContent = translate('savings.deadlineUnset');
+        dom.deadlineDaily.textContent = '';
+        dom.deadlineWeekly.textContent = '';
+    } else {
+        const [year, month, day] = appState.deadlineDate.split('-').map(Number);
+        const deadlineLabel = new Intl.DateTimeFormat(getCurrentLanguage(), {
+            dateStyle: 'long'
+        }).format(new Date(year, month - 1, day));
+        dom.deadlineSummary.textContent = daysRemaining < 0
+            ? translate('savings.deadlinePassed', { date: deadlineLabel, days: Math.abs(daysRemaining) })
+            : daysRemaining === 0
+                ? translate('savings.deadlineToday', { date: deadlineLabel })
+                : translate('savings.deadlineRemaining', { date: deadlineLabel, days: daysRemaining });
+
+        const remainingToGoal = Math.max(0, appState.goalAmount - metrics.effectiveSavings);
+        if (remainingToGoal === 0) {
+            dom.deadlineDaily.textContent = translate('savings.deadlineReached');
+            dom.deadlineWeekly.textContent = '';
+        } else if (daysRemaining > 0) {
+            dom.deadlineDaily.textContent = translate('savings.dailyTarget', {
+                amount: formatCurrency(remainingToGoal / daysRemaining, appState.currencyCode)
+            });
+            dom.deadlineWeekly.textContent = translate('savings.weeklyTarget', {
+                amount: formatCurrency(remainingToGoal / daysRemaining * 7, appState.currencyCode)
+            });
+        } else {
+            dom.deadlineDaily.textContent = '';
+            dom.deadlineWeekly.textContent = '';
+        }
+    }
+
+    let adviceKey = 'savings.adviceOnTrack';
+    let adviceTone = 'is-positive';
+    if (daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 14
+        && metrics.effectiveSavings < appState.goalAmount) {
+        adviceKey = 'savings.adviceUrgent';
+        adviceTone = 'is-alert';
+    } else if (metrics.expenseRatio > 70) {
+        adviceKey = 'savings.adviceExpenses';
+        adviceTone = 'is-alert';
+    } else if (appState.savingsRate < 20) {
+        adviceKey = 'savings.adviceRate';
+        adviceTone = 'is-neutral';
+    } else if (metrics.effectiveSavings < recommendedSavings) {
+        adviceKey = 'savings.adviceProgress';
+        adviceTone = 'is-neutral';
+    }
+    dom.savingsAdviceStatus.textContent = translate(adviceKey);
+    dom.savingsAdviceStatus.classList.remove('is-positive', 'is-alert', 'is-neutral');
+    dom.savingsAdviceStatus.classList.add(adviceTone);
+}
+
+/* Affiche une suggestion de mise de côté lorsque la saisie concerne un revenu, sans toucher au montant réellement enregistré. */
+function renderIncomeSavingsSuggestion() {
+    const amount = Number(dom.txAmount.value);
+    const isIncome = dom.txType.value === 'income';
+    if (!isIncome || !Number.isFinite(amount) || amount <= 0) {
+        dom.incomeSavingsSuggestion.classList.add('hidden');
+        return;
+    }
+    dom.incomeSavingsSuggestion.textContent = translate('savings.incomeSuggestion', {
+        amount: formatCurrency(amount * appState.savingsRate / 100, appState.currencyCode)
+    });
+    dom.incomeSavingsSuggestion.classList.remove('hidden');
+}
+
 /* ==================== 6. RENDU DU TABLEAU DE BORD ==================== */
+/* Met à jour les indicateurs, l’objectif principal et les états visuels après chaque modification de l’état financier. */
 function getMotivationMessage(pct) {
     if (pct >= 100) return translate('goal.messageHit');
     if (pct >= 75) return translate('goal.message75');
@@ -484,6 +625,7 @@ function isDefaultGoalTitle(title) {
 
 function renderDashboard() {
     const metrics = calculateMetrics();
+    renderSavingsPlan(metrics);
 
     if (dashboardInitialized && metrics.percentage > previousMetrics.percentage) {
         const crossedMilestones = [25, 50, 75, 100].filter(
@@ -519,6 +661,7 @@ function renderDashboard() {
     animateNumber(dom.expenseAmount, previousMetrics.totalExpense, metrics.totalExpense, (value) => `- ${formatCurrency(value, appState.currencyCode)}`);
 
     dom.expenseRatio.textContent = translate('summary.expenseRatio', { ratio: metrics.expenseRatio });
+    renderIncomeSavingsSuggestion();
     renderCurrencyConverter();
 
     // Alerte visuelle si les dépenses dépassent 70% des revenus
@@ -593,6 +736,7 @@ function getCategoryColor(category) {
 }
 
 /* ==================== 7. RENDU ANIMÉ DU GRAPHIQUE EN ANNEAU (CANVAS) ==================== */
+/* Dessine la répartition des dépenses sur le canevas natif et maintient une légende lisible et accessible. */
 let chartAnimationId = null;
 
 function renderDonutChart(animate = true) {
@@ -729,6 +873,7 @@ function renderDonutChart(animate = true) {
 }
 
 /* ==================== 8. RENDU DE L'HISTORIQUE ==================== */
+/* Filtre les transactions selon les choix actifs, puis génère des lignes sûres avec libellés, montants et actions de suppression. */
 function renderTransactions() {
     const filtered = appState.transactions
         .filter(tx => {
@@ -888,6 +1033,7 @@ function showDashboard() {
 }
 
 /* ==================== 9. VALIDATION & GESTION DES ÉVÉNEMENTS ==================== */
+/* Vérifie les entrées utilisateur et relie chaque contrôle à la mise à jour, la persistance ou l’affichage correspondant. */
 function validateForm() {
     let isValid = true;
     clearLocalizedMessage(dom.errorDesc);
@@ -999,6 +1145,9 @@ function setupEventListeners() {
         dom.onboardingCurrency.value = appState.currencyCode;
         dom.onboardingCurrency.disabled = true;
         dom.onboardingGoalAmount.value = appState.goalAmount;
+        dom.onboardingSavingsRate.value = appState.savingsRate;
+        dom.onboardingDeadline.value = appState.deadlineDate;
+        dom.onboardingDeadline.removeAttribute('min');
         dom.onboardingBadge.textContent = translate('onboarding.editBadge');
         dom.onboardingTitle.textContent = translate('onboarding.editTitle');
         dom.onboardingIntro.textContent = translate('onboarding.editIntro');
@@ -1022,6 +1171,9 @@ function setupEventListeners() {
         dom.onboardingIntro.textContent = translate('onboarding.intro');
         dom.onboardingSubmit.textContent = translate('onboarding.create');
         dom.onboardingCancel.classList.add('hidden');
+        dom.onboardingSavingsRate.value = appState.savingsRate;
+        dom.onboardingDeadline.value = appState.deadlineDate;
+        dom.onboardingDeadline.min = getLocalDateString();
         clearLocalizedMessage(dom.onboardingError);
         showDashboard();
     });
@@ -1070,6 +1222,8 @@ function setupEventListeners() {
         const userName = dom.onboardingName.value.trim();
         const goalTitle = dom.onboardingGoalTitle.value.trim();
         const goalAmount = Number(dom.onboardingGoalAmount.value);
+        const savingsRate = Number(dom.onboardingSavingsRate.value);
+        const deadlineDate = dom.onboardingDeadline.value;
         const currencyCode = dom.onboardingCurrency.value;
         const errors = [];
 
@@ -1081,6 +1235,12 @@ function setupEventListeners() {
                 values: { currency: currencyCode === 'XOF' ? 'FCFA' : currencyCode }
             });
         }
+        if (!Number.isFinite(savingsRate) || savingsRate < 0 || savingsRate > 100) {
+            errors.push({ key: 'validation.savingsRate' });
+        }
+        if (!isEditingProfile && deadlineDate && deadlineDate < getLocalDateString()) {
+            errors.push({ key: 'validation.deadline' });
+        }
 
         if (errors.length) {
             setLocalizedMessages(dom.onboardingError, errors);
@@ -1090,12 +1250,16 @@ function setupEventListeners() {
         appState.userName = userName;
         appState.goalTitle = goalTitle;
         appState.goalAmount = goalAmount;
+        appState.savingsRate = savingsRate;
+        appState.deadlineDate = deadlineDate;
         if (!isEditingProfile) {
             appState.currencyCode = currencyCode;
             appState.converterFrom = currencyCode;
             appState.converterTo = currencyCode === 'USD' ? 'XOF' : 'USD';
         }
         appState.onboardingComplete = true;
+        dom.dashboardSavingsRate.value = appState.savingsRate;
+        dom.dashboardDeadline.value = appState.deadlineDate;
         dom.goalTitle.textContent = goalTitle;
         dom.goalAmountInput.value = goalAmount;
         if (!isEditingProfile) {
@@ -1103,6 +1267,7 @@ function setupEventListeners() {
             dom.converterTo.value = appState.converterTo;
         }
         isEditingProfile = false;
+        dom.onboardingDeadline.min = getLocalDateString();
         dom.onboardingCurrency.disabled = false;
         dom.onboardingCurrencyNote.classList.add('hidden');
         dom.onboardingBadge.textContent = translate('onboarding.badge');
@@ -1114,6 +1279,55 @@ function setupEventListeners() {
         saveState();
         showDashboard();
     });
+
+    /* Les formulaires du plan valident leurs valeurs avant de modifier l’état partagé et son stockage local. */
+    dom.savingsRateForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const savingsRate = Number(dom.dashboardSavingsRate.value);
+        if (!Number.isFinite(savingsRate) || savingsRate < 0 || savingsRate > 100) {
+            dom.savingsRateError.textContent = translate('validation.savingsRate');
+            dom.dashboardSavingsRate.focus();
+            return;
+        }
+        dom.savingsRateError.textContent = '';
+        appState.savingsRate = savingsRate;
+        saveState();
+        renderDashboard();
+    });
+
+    dom.deadlineForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        appState.deadlineDate = dom.dashboardDeadline.value;
+        saveState();
+        renderDashboard();
+    });
+
+    dom.savingsPlanToggle.addEventListener('click', () => {
+        const isExpanded = dom.savingsPlanToggle.getAttribute('aria-expanded') === 'true';
+        const shouldExpand = !isExpanded;
+        const labelKey = shouldExpand ? 'savings.closePlan' : 'savings.openPlan';
+        dom.savingsPlanPanel.classList.toggle('hidden', !shouldExpand);
+        dom.savingsPlanToggle.setAttribute('aria-expanded', String(shouldExpand));
+        dom.savingsPlanToggle.classList.toggle('is-open', shouldExpand);
+        dom.savingsPlanToggleLabel.dataset.i18n = labelKey;
+        dom.savingsPlanToggleLabel.textContent = translate(labelKey);
+    });
+
+    document.querySelectorAll('.rate-preset').forEach((button) => {
+        button.addEventListener('click', () => {
+            const target = document.getElementById(button.dataset.rateTarget);
+            target.value = button.dataset.rate;
+            if (target === dom.dashboardSavingsRate) {
+                appState.savingsRate = Number(button.dataset.rate);
+                dom.savingsRateError.textContent = '';
+                saveState();
+                renderDashboard();
+            }
+        });
+    });
+
+    dom.txAmount.addEventListener('input', renderIncomeSavingsSuggestion);
+    dom.txType.addEventListener('change', renderIncomeSavingsSuggestion);
 
     // Soumission du formulaire
     dom.form.addEventListener('submit', (e) => {
@@ -1137,6 +1351,7 @@ function setupEventListeners() {
 
         dom.txDesc.value = '';
         dom.txAmount.value = '';
+        renderIncomeSavingsSuggestion();
     });
 
     // Suppression fluide d'une transaction avec animation de sortie
@@ -1196,7 +1411,10 @@ function setupEventListeners() {
         const isExpanded = dom.converterToggle.getAttribute('aria-expanded') === 'true';
         dom.converterToggle.setAttribute('aria-expanded', String(!isExpanded));
         dom.converterSection.classList.toggle('hidden', isExpanded);
-        if (!isExpanded) dom.converterAmount.focus();
+        if (!isExpanded) {
+            loadExchangeRates();
+            dom.converterAmount.focus();
+        }
     });
     dom.converterFrom.addEventListener('change', () => {
         appState.converterFrom = dom.converterFrom.value;
@@ -1256,6 +1474,7 @@ function setupEventListeners() {
 }
 
 /* ==================== 10. INITIALISATION ==================== */
+/* Restaure les préférences avant d’attacher les événements, puis affiche l’écran adapté à l’état de première visite. */
 function init() {
     loadState();
 
@@ -1265,15 +1484,17 @@ function init() {
     dom.converterFrom.value = appState.converterFrom;
     dom.converterTo.value = appState.converterTo;
     dom.goalAmountInput.value = appState.goalAmount;
+    dom.dashboardSavingsRate.value = appState.savingsRate;
+    dom.dashboardDeadline.value = appState.deadlineDate;
     dom.goalTitle.textContent = isDefaultGoalTitle(appState.goalTitle)
         ? translate('goal.defaultTitle')
         : appState.goalTitle;
     updateCurrencyLabels();
     populateCategoryOptions();
-    dom.txDate.value = new Date().toISOString().split('T')[0];
+    dom.txDate.value = getLocalDateString();
+    dom.onboardingDeadline.min = getLocalDateString();
 
     setupEventListeners();
-    loadExchangeRates();
     if (appState.onboardingComplete) {
         showDashboard();
     } else {
@@ -1282,6 +1503,15 @@ function init() {
         dom.onboardingView.classList.remove('hidden');
     }
     setupScrollReveal();
+    dom.moduleFallback.classList.add('hidden');
+}
+
+/* Charge la police de marque en tâche différée pour que sa feuille distante ne retarde ni le rendu ni l’usage initial. */
+function loadPreferredFont() {
+    const fontStylesheet = document.createElement('link');
+    fontStylesheet.rel = 'stylesheet';
+    fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+    document.head.appendChild(fontStylesheet);
 }
 
 window.addEventListener('languagechange', () => {
@@ -1290,3 +1520,9 @@ window.addEventListener('languagechange', () => {
 
 init();
 appInitialized = true;
+
+if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(loadPreferredFont, { timeout: 1500 });
+} else {
+    window.setTimeout(loadPreferredFont, 250);
+}

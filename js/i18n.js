@@ -1,5 +1,6 @@
-/* Traductions de l’interface KoboTrack pour les cinq langues prises en charge. */
+/* Dictionnaires centralisés : chaque langue fournit le même jeu de clés pour que les formulaires et états du tableau de bord restent cohérents. */
 const translations = {
+    /* Les textes français sont le référentiel complet et le recours sûr pour toute clé manquante. */
     fr: {
         'document.title': 'KoboTrack — Gestionnaire de budget et objectif d’épargne',
         'language.label': 'Choisir la langue',
@@ -21,6 +22,33 @@ const translations = {
         'onboarding.amount': 'Montant à atteindre',
         'onboarding.amountPlaceholderXof': 'Ex. 500000',
         'onboarding.amountPlaceholder': 'Ex. 500',
+        'savings.rateLabel': 'Part des revenus à épargner (%)',
+        'savings.ratePresetsLabel': 'Choisir un taux d’épargne',
+        'savings.deadlineLabel': 'Date limite de l’objectif',
+        'savings.settingsTitle': 'Ton plan d’épargne',
+        'savings.openPlan': 'Afficher le plan d’épargne',
+        'savings.closePlan': 'Masquer le plan d’épargne',
+        'savings.rateHint': 'Le montant cible est calculé sur l’ensemble de tes revenus enregistrés.',
+        'savings.rateTarget': 'Cible selon ton taux : {{amount}}',
+        'savings.rateProgress': 'Épargne suivie : {{saved}} — {{progress}} % de la cible.',
+        'savings.incomeSuggestion': 'À ce taux, tu pourrais mettre {{amount}} de côté sur ce revenu.',
+        'savings.deadlineUnset': 'Aucune échéance définie. Tu peux en ajouter une ici.',
+        'savings.deadlineRemaining': 'Échéance : {{date}} — encore {{days}} jours.',
+        'savings.deadlineToday': 'Échéance aujourd’hui ({{date}}).',
+        'savings.deadlinePassed': 'Échéance du {{date}} dépassée de {{days}} jours.',
+        'savings.deadlineReached': 'Objectif atteint : tu n’as plus de montant à épargner.',
+        'savings.dailyTarget': 'Pour atteindre l’objectif à temps : {{amount}} par jour.',
+        'savings.weeklyTarget': 'Ou environ {{amount}} par semaine.',
+        'savings.adviceTitle': 'Conseils pour garder le cap',
+        'savings.adviceRule': 'Repère 50/30/20 : répartis tes revenus entre besoins, envies et épargne.',
+        'savings.adviceAutomate': 'Automatise un virement vers ton épargne dès qu’un revenu arrive.',
+        'savings.adviceVariable': 'Surveille les dépenses variables et ajuste-les avant qu’elles ne dépassent ton budget.',
+        'savings.adviceDeadline': 'À l’approche de l’échéance, vérifie chaque semaine le montant qu’il reste à mettre de côté.',
+        'savings.adviceUrgent': 'L’échéance approche : vérifie le montant quotidien suggéré et ajuste ton budget si nécessaire.',
+        'savings.adviceExpenses': 'Tes dépenses dépassent 70 % de tes revenus : examine d’abord les postes variables.',
+        'savings.adviceRate': 'Ton taux est sous 20 % : si ton budget le permet, augmente-le progressivement.',
+        'savings.adviceProgress': 'Tes revenus enregistrés dépassent l’épargne suivie : mets régulièrement la part prévue de côté.',
+        'savings.adviceOnTrack': 'Ton budget est sur la bonne voie : garde ton rythme d’épargne régulier.',
         'onboarding.create': 'Créer mon espace',
         'common.cancel': 'Annuler',
         'onboarding.editBadge': 'Ton profil',
@@ -115,11 +143,14 @@ const translations = {
         'validation.name': 'Indique ton nom (au moins 2 caractères).',
         'validation.goal': 'Décris ton objectif (au moins 2 caractères).',
         'validation.goalAmount': 'Le montant de l’objectif doit être d’au moins 10 {{currency}}.',
+        'validation.savingsRate': 'Le taux d’épargne doit être compris entre 0 et 100 %.',
+        'validation.deadline': 'La date limite ne peut pas être antérieure à aujourd’hui.',
         'validation.targetAmount': 'Le montant cible doit être d’au moins 10 {{currency}}.',
         'validation.categoryLength': 'La catégorie doit contenir entre 2 et 40 caractères.',
         'validation.categoryExists': 'Cette catégorie existe déjà.',
         'confirm.reset': 'Voulez-vous vraiment effacer toutes les transactions enregistrées ?'
     },
+    /* Les libellés anglais correspondent aux mêmes actions, états et conseils que la version française. */
     en: {
         'document.title': 'KoboTrack — Budget manager and savings goal',
         'language.label': 'Choose language',
@@ -141,6 +172,33 @@ const translations = {
         'onboarding.amount': 'Target amount',
         'onboarding.amountPlaceholderXof': 'e.g. 500000',
         'onboarding.amountPlaceholder': 'e.g. 500',
+        'savings.rateLabel': 'Share of income to save (%)',
+        'savings.ratePresetsLabel': 'Choose a savings rate',
+        'savings.deadlineLabel': 'Goal deadline',
+        'savings.settingsTitle': 'Your savings plan',
+        'savings.openPlan': 'Show savings plan',
+        'savings.closePlan': 'Hide savings plan',
+        'savings.rateHint': 'The target is calculated from all recorded income.',
+        'savings.rateTarget': 'Target at your rate: {{amount}}',
+        'savings.rateProgress': 'Savings tracked: {{saved}} — {{progress}}% of target.',
+        'savings.incomeSuggestion': 'At this rate, you could set aside {{amount}} from this income.',
+        'savings.deadlineUnset': 'No deadline set. You can add one here.',
+        'savings.deadlineRemaining': 'Deadline: {{date}} — {{days}} days left.',
+        'savings.deadlineToday': 'Deadline is today ({{date}}).',
+        'savings.deadlinePassed': 'The {{date}} deadline passed {{days}} days ago.',
+        'savings.deadlineReached': 'Goal reached: nothing left to save.',
+        'savings.dailyTarget': 'To reach your goal on time: {{amount}} per day.',
+        'savings.weeklyTarget': 'Or about {{amount}} per week.',
+        'savings.adviceTitle': 'Practical ways to stay on track',
+        'savings.adviceRule': 'Use the 50/30/20 guide: divide income between needs, wants, and savings.',
+        'savings.adviceAutomate': 'Schedule a transfer to savings whenever income arrives.',
+        'savings.adviceVariable': 'Track variable expenses and adjust them before they exceed your budget.',
+        'savings.adviceDeadline': 'As the deadline gets closer, check the amount left to save each week.',
+        'savings.adviceUrgent': 'Your deadline is close: review the daily amount and adjust your budget if needed.',
+        'savings.adviceExpenses': 'Expenses exceed 70% of income: review variable spending first.',
+        'savings.adviceRate': 'Your rate is below 20%: increase it gradually if your budget allows.',
+        'savings.adviceProgress': 'Recorded income is ahead of tracked savings: regularly set aside your planned share.',
+        'savings.adviceOnTrack': 'Your budget is on track: keep saving at a steady pace.',
         'onboarding.create': 'Create my space',
         'common.cancel': 'Cancel',
         'onboarding.editBadge': 'Your profile',
@@ -235,11 +293,14 @@ const translations = {
         'validation.name': 'Enter your name (at least 2 characters).',
         'validation.goal': 'Describe your goal (at least 2 characters).',
         'validation.goalAmount': 'The goal amount must be at least 10 {{currency}}.',
+        'validation.savingsRate': 'The savings rate must be between 0 and 100%.',
+        'validation.deadline': 'The deadline cannot be earlier than today.',
         'validation.targetAmount': 'The target amount must be at least 10 {{currency}}.',
         'validation.categoryLength': 'A category must be between 2 and 40 characters.',
         'validation.categoryExists': 'This category already exists.',
         'confirm.reset': 'Are you sure you want to delete all saved transactions?'
     },
+    /* La traducción española conserva la equivalencia funcional de los avisos y del plan de ahorro. */
     es: {
         'document.title': 'KoboTrack — Gestor de presupuesto y objetivo de ahorro',
         'language.label': 'Elegir idioma',
@@ -261,6 +322,33 @@ const translations = {
         'onboarding.amount': 'Importe objetivo',
         'onboarding.amountPlaceholderXof': 'Ej.: 500000',
         'onboarding.amountPlaceholder': 'Ej.: 500',
+        'savings.rateLabel': 'Parte de los ingresos para ahorrar (%)',
+        'savings.ratePresetsLabel': 'Elegir una tasa de ahorro',
+        'savings.deadlineLabel': 'Fecha límite del objetivo',
+        'savings.settingsTitle': 'Tu plan de ahorro',
+        'savings.openPlan': 'Mostrar el plan de ahorro',
+        'savings.closePlan': 'Ocultar el plan de ahorro',
+        'savings.rateHint': 'El objetivo se calcula a partir de todos tus ingresos registrados.',
+        'savings.rateTarget': 'Objetivo según tu tasa: {{amount}}',
+        'savings.rateProgress': 'Ahorro registrado: {{saved}} — {{progress}} % del objetivo.',
+        'savings.incomeSuggestion': 'Con esta tasa, podrías apartar {{amount}} de este ingreso.',
+        'savings.deadlineUnset': 'No hay fecha límite. Puedes añadir una aquí.',
+        'savings.deadlineRemaining': 'Fecha límite: {{date}} — quedan {{days}} días.',
+        'savings.deadlineToday': 'La fecha límite es hoy ({{date}}).',
+        'savings.deadlinePassed': 'La fecha límite del {{date}} pasó hace {{days}} días.',
+        'savings.deadlineReached': 'Objetivo alcanzado: ya no queda nada por ahorrar.',
+        'savings.dailyTarget': 'Para alcanzar el objetivo a tiempo: {{amount}} al día.',
+        'savings.weeklyTarget': 'O unos {{amount}} por semana.',
+        'savings.adviceTitle': 'Consejos para mantener el rumbo',
+        'savings.adviceRule': 'Guía 50/30/20: reparte tus ingresos entre necesidades, deseos y ahorro.',
+        'savings.adviceAutomate': 'Programa una transferencia al ahorro cada vez que recibas ingresos.',
+        'savings.adviceVariable': 'Controla los gastos variables y ajústalos antes de superar tu presupuesto.',
+        'savings.adviceDeadline': 'Al acercarse la fecha límite, revisa cada semana cuánto falta por ahorrar.',
+        'savings.adviceUrgent': 'La fecha límite se acerca: revisa el importe diario y ajusta tu presupuesto si hace falta.',
+        'savings.adviceExpenses': 'Tus gastos superan el 70 % de tus ingresos: revisa primero los gastos variables.',
+        'savings.adviceRate': 'Tu tasa es inferior al 20 %: auméntala poco a poco si tu presupuesto lo permite.',
+        'savings.adviceProgress': 'Tus ingresos registrados superan el ahorro seguido: aparta regularmente la parte prevista.',
+        'savings.adviceOnTrack': 'Tu presupuesto va por buen camino: mantén un ritmo de ahorro constante.',
         'onboarding.create': 'Crear mi espacio',
         'common.cancel': 'Cancelar',
         'onboarding.editBadge': 'Tu perfil',
@@ -355,11 +443,14 @@ const translations = {
         'validation.name': 'Escribe tu nombre (al menos 2 caracteres).',
         'validation.goal': 'Describe tu objetivo (al menos 2 caracteres).',
         'validation.goalAmount': 'El importe del objetivo debe ser de al menos 10 {{currency}}.',
+        'validation.savingsRate': 'La tasa de ahorro debe estar entre 0 y 100 %.',
+        'validation.deadline': 'La fecha límite no puede ser anterior a hoy.',
         'validation.targetAmount': 'El importe objetivo debe ser de al menos 10 {{currency}}.',
         'validation.categoryLength': 'La categoría debe tener entre 2 y 40 caracteres.',
         'validation.categoryExists': 'Esta categoría ya existe.',
         'confirm.reset': '¿Seguro que quieres borrar todas las transacciones guardadas?'
     },
+    /* Die deutsche Fassung beschreibt dieselben Bedienfelder und Finanzhinweise ohne Funktionsunterschiede. */
     de: {
         'document.title': 'KoboTrack — Budgetverwaltung und Sparziel',
         'language.label': 'Sprache auswählen',
@@ -381,6 +472,33 @@ const translations = {
         'onboarding.amount': 'Zielbetrag',
         'onboarding.amountPlaceholderXof': 'z. B. 500000',
         'onboarding.amountPlaceholder': 'z. B. 500',
+        'savings.rateLabel': 'Anteil des Einkommens zum Sparen (%)',
+        'savings.ratePresetsLabel': 'Sparquote auswählen',
+        'savings.deadlineLabel': 'Frist für dein Ziel',
+        'savings.settingsTitle': 'Dein Sparplan',
+        'savings.openPlan': 'Sparplan anzeigen',
+        'savings.closePlan': 'Sparplan ausblenden',
+        'savings.rateHint': 'Das Sparziel wird aus allen erfassten Einnahmen berechnet.',
+        'savings.rateTarget': 'Ziel bei dieser Sparquote: {{amount}}',
+        'savings.rateProgress': 'Erfasstes Sparguthaben: {{saved}} — {{progress}} % des Ziels.',
+        'savings.incomeSuggestion': 'Bei dieser Quote könntest du {{amount}} von dieser Einnahme zurücklegen.',
+        'savings.deadlineUnset': 'Keine Frist festgelegt. Du kannst hier eine hinzufügen.',
+        'savings.deadlineRemaining': 'Frist: {{date}} — noch {{days}} Tage.',
+        'savings.deadlineToday': 'Die Frist endet heute ({{date}}).',
+        'savings.deadlinePassed': 'Die Frist am {{date}} ist seit {{days}} Tagen abgelaufen.',
+        'savings.deadlineReached': 'Ziel erreicht: Es muss nichts mehr gespart werden.',
+        'savings.dailyTarget': 'Für das rechtzeitige Erreichen des Ziels: {{amount}} pro Tag.',
+        'savings.weeklyTarget': 'Oder etwa {{amount}} pro Woche.',
+        'savings.adviceTitle': 'Tipps für deinen Finanzplan',
+        'savings.adviceRule': '50/30/20 als Orientierung: Teile dein Einkommen in Bedarf, Wünsche und Sparen auf.',
+        'savings.adviceAutomate': 'Richte bei jedem Zahlungseingang eine automatische Überweisung aufs Sparkonto ein.',
+        'savings.adviceVariable': 'Behalte variable Ausgaben im Blick und passe sie vor einer Budgetüberschreitung an.',
+        'savings.adviceDeadline': 'Prüfe wöchentlich den noch fehlenden Betrag, wenn die Frist näher rückt.',
+        'savings.adviceUrgent': 'Die Frist rückt näher: Prüfe den Tagesbetrag und passe bei Bedarf dein Budget an.',
+        'savings.adviceExpenses': 'Deine Ausgaben liegen über 70 % der Einnahmen: Prüfe zuerst variable Kosten.',
+        'savings.adviceRate': 'Deine Sparquote liegt unter 20 %: Erhöhe sie schrittweise, wenn dein Budget es zulässt.',
+        'savings.adviceProgress': 'Deine erfassten Einnahmen liegen über dem Sparbetrag: Lege den geplanten Anteil regelmäßig zurück.',
+        'savings.adviceOnTrack': 'Dein Budget ist auf Kurs: Bleib bei deinem regelmäßigen Sparrhythmus.',
         'onboarding.create': 'Bereich erstellen',
         'common.cancel': 'Abbrechen',
         'onboarding.editBadge': 'Dein Profil',
@@ -475,11 +593,14 @@ const translations = {
         'validation.name': 'Gib deinen Namen ein (mindestens 2 Zeichen).',
         'validation.goal': 'Beschreibe dein Ziel (mindestens 2 Zeichen).',
         'validation.goalAmount': 'Der Zielbetrag muss mindestens 10 {{currency}} betragen.',
+        'validation.savingsRate': 'Die Sparquote muss zwischen 0 und 100 % liegen.',
+        'validation.deadline': 'Die Frist darf nicht vor heute liegen.',
         'validation.targetAmount': 'Der Zielbetrag muss mindestens 10 {{currency}} betragen.',
         'validation.categoryLength': 'Eine Kategorie muss zwischen 2 und 40 Zeichen lang sein.',
         'validation.categoryExists': 'Diese Kategorie gibt es bereits.',
         'confirm.reset': 'Möchtest du wirklich alle gespeicherten Transaktionen löschen?'
     },
+    /* 中文版本涵盖储蓄比例、截止日期、预算建议和输入校验，保证切换语言后仍可使用全部功能。 */
     zh: {
         'document.title': 'KoboTrack — 预算管理与储蓄目标',
         'language.label': '选择语言',
@@ -501,6 +622,33 @@ const translations = {
         'onboarding.amount': '目标金额',
         'onboarding.amountPlaceholderXof': '例如：500000',
         'onboarding.amountPlaceholder': '例如：500',
+        'savings.rateLabel': '收入中用于储蓄的比例（%）',
+        'savings.ratePresetsLabel': '选择储蓄比例',
+        'savings.deadlineLabel': '目标截止日期',
+        'savings.settingsTitle': '你的储蓄计划',
+        'savings.openPlan': '显示储蓄计划',
+        'savings.closePlan': '隐藏储蓄计划',
+        'savings.rateHint': '目标金额根据已记录的全部收入计算。',
+        'savings.rateTarget': '按当前比例计算的目标：{{amount}}',
+        'savings.rateProgress': '已跟踪储蓄：{{saved}} — 达到目标的 {{progress}}%。',
+        'savings.incomeSuggestion': '按此比例，你可以从这笔收入中存下 {{amount}}。',
+        'savings.deadlineUnset': '尚未设置截止日期，可在此添加。',
+        'savings.deadlineRemaining': '截止日期：{{date}} — 还剩 {{days}} 天。',
+        'savings.deadlineToday': '截止日期是今天（{{date}}）。',
+        'savings.deadlinePassed': '{{date}} 的截止日期已过 {{days}} 天。',
+        'savings.deadlineReached': '已达到目标，无需继续存入。',
+        'savings.dailyTarget': '如期达到目标：每天存入 {{amount}}。',
+        'savings.weeklyTarget': '或每周约存入 {{amount}}。',
+        'savings.adviceTitle': '保持预算计划的实用建议',
+        'savings.adviceRule': '参考 50/30/20 规则：将收入分配给必需支出、愿望和储蓄。',
+        'savings.adviceAutomate': '每次收到收入后，自动转一笔钱到储蓄账户。',
+        'savings.adviceVariable': '留意可变支出，并在超出预算前及时调整。',
+        'savings.adviceDeadline': '临近截止日期时，每周检查还需存入的金额。',
+        'savings.adviceUrgent': '截止日期临近：查看每日建议金额，并在需要时调整预算。',
+        'savings.adviceExpenses': '支出超过收入的 70%：优先检查可变支出。',
+        'savings.adviceRate': '当前储蓄比例低于 20%：如预算允许，可逐步提高。',
+        'savings.adviceProgress': '已记录收入高于跟踪的储蓄：定期存下计划比例。',
+        'savings.adviceOnTrack': '预算进展顺利：保持稳定的储蓄节奏。',
         'onboarding.create': '创建空间',
         'common.cancel': '取消',
         'onboarding.editBadge': '个人资料',
@@ -595,6 +743,8 @@ const translations = {
         'validation.name': '请输入姓名（至少 2 个字符）。',
         'validation.goal': '请描述你的目标（至少 2 个字符）。',
         'validation.goalAmount': '目标金额至少为 10 {{currency}}。',
+        'validation.savingsRate': '储蓄比例必须在 0% 到 100% 之间。',
+        'validation.deadline': '截止日期不能早于今天。',
         'validation.targetAmount': '目标金额至少为 10 {{currency}}。',
         'validation.categoryLength': '类别名称需为 2 至 40 个字符。',
         'validation.categoryExists': '此类别已存在。',
@@ -602,7 +752,7 @@ const translations = {
     }
 };
 
-/* Langue active, détection du navigateur et application des textes traduits. */
+/* La langue active, la détection des préférences et la mise à jour des attributs data-i18n forment le cœur réutilisable du module. */
 const supportedLanguages = Object.keys(translations);
 let currentLanguage = 'fr';
 
@@ -623,6 +773,11 @@ function translate(key, values = {}) {
     return message.replace(/\{\{(\w+)\}\}/g, (match, name) =>
         Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match
     );
+}
+
+/* Fournit un accès stable au code de l’application sans exposer l’état mutable de langue. */
+function getCurrentLanguage() {
+    return currentLanguage;
 }
 
 function applyTranslations() {
@@ -663,12 +818,10 @@ function setLanguage(language) {
     }));
 }
 
-window.translations = translations;
-window.supportedLanguages = supportedLanguages;
-window.translate = translate;
-window.setLanguage = setLanguage;
-window.getCurrentLanguage = () => currentLanguage;
+/* L’interface consomme uniquement ces fonctions exportées, sans dépendre de variables globales exposées sur window. */
+export { getCurrentLanguage, setLanguage, translate };
 
+/* Ce bloc relie le sélecteur visible et le premier rendu traduit aux fonctions publiques du module. */
 document.querySelectorAll('[data-language-select]').forEach((select) => {
     select.addEventListener('change', () => setLanguage(select.value));
 });

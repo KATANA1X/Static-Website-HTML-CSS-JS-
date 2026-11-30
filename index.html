@@ -1,3 +1,4 @@
+<!-- Structure principale de KoboTrack : formulaire de bienvenue, tableau de bord et points d’ancrage des modules JavaScript. -->
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 
@@ -5,18 +6,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="document.title">KoboTrack — Gestionnaire de budget et objectif d’épargne</title>
-    <!-- Importation de la police moderne Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet" />
+    <!-- Les modules sont préchargés en parallèle pour éviter que la traduction retarde le démarrage de l’application. -->
+    <link rel="modulepreload" href="script.js" />
+    <link rel="modulepreload" href="js/i18n.js" />
+    <!-- La police distante sera chargée après le premier rendu; la pile système affiche immédiatement le contenu. -->
     <!-- Feuille de style principale -->
     <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
 
-    <!-- ==================== EN-TÊTE (HEADER) ==================== -->
+    <!-- Ce guide reste visible si Chrome bloque les modules depuis file:// ou si JavaScript est désactivé. -->
+    <main id="module-fallback" class="startup-fallback" aria-labelledby="module-fallback-title">
+        <section class="card startup-card">
+            <span class="badge badge-primary">KoboTrack</span>
+            <h1 id="module-fallback-title">Ouvre KoboTrack avec un serveur local</h1>
+            <p>Chrome bloque les modules JavaScript lorsque cette page est ouverte directement comme fichier. Pour afficher l’application :</p>
+            <ol>
+                <li>Ouvre le dossier KoboTrack dans Visual Studio Code.</li>
+                <li>Installe ou active l’extension Live Server, puis fais un clic droit sur <code>index.html</code>.</li>
+                <li>Choisis <strong>Open with Live Server</strong> et utilise l’adresse locale ouverte dans Chrome.</li>
+            </ol>
+        </section>
+    </main>
+
+    <!-- L’en-tête expose les commandes globales; le panneau latéral garde le profil et l’ajout de transaction hors de la barre compacte. -->
     <header id="app-header" class="app-header hidden">
         <div class="container header-content">
             <!-- Le bouton de marque ouvre la navigation latérale. -->
@@ -83,6 +97,7 @@
         </nav>
     </aside>
 
+    <!-- Le formulaire de bienvenue collecte les paramètres initiaux; il est également réutilisé pour modifier le profil et le plan d’épargne. -->
     <main id="onboarding-view" class="onboarding-shell hidden" aria-labelledby="onboarding-title">
         <div class="onboarding-content">
             <div class="onboarding-brand hero-enter" style="--entry-delay: 0.04s;">
@@ -121,9 +136,25 @@
                             data-i18n-placeholder="onboarding.amountPlaceholder" placeholder="Ex. 500"
                             required aria-describedby="onboarding-error" />
                     </div>
+                    <!-- Cette préférence de taux et l’échéance sont incluses dès la création du profil, puis conservées lors de son édition. -->
+                    <div class="form-group hero-enter" style="--entry-delay: 0.56s;">
+                        <label for="onboarding-savings-rate" data-i18n="savings.rateLabel">Part des revenus à épargner (%)</label>
+                        <div class="rate-presets" role="group" data-i18n-aria-label="savings.ratePresetsLabel"
+                            aria-label="Choisir un taux d’épargne">
+                            <button class="rate-preset" type="button" data-rate-target="onboarding-savings-rate" data-rate="10">10 %</button>
+                            <button class="rate-preset" type="button" data-rate-target="onboarding-savings-rate" data-rate="20">20 %</button>
+                            <button class="rate-preset" type="button" data-rate-target="onboarding-savings-rate" data-rate="30">30 %</button>
+                        </div>
+                        <input id="onboarding-savings-rate" type="number" min="0" max="100" step="1" value="20"
+                            inputmode="numeric" required aria-describedby="onboarding-error" />
+                    </div>
+                    <div class="form-group hero-enter" style="--entry-delay: 0.58s;">
+                        <label for="onboarding-deadline" data-i18n="savings.deadlineLabel">Date limite de l’objectif</label>
+                        <input id="onboarding-deadline" type="date" aria-describedby="onboarding-error" />
+                    </div>
                     <p id="onboarding-error" class="onboarding-error" role="alert"></p>
                     <button id="onboarding-submit" type="submit" class="btn-primary btn-block hero-enter"
-                        data-i18n="onboarding.create" style="--entry-delay: 0.6s;">Créer mon espace</button>
+                        data-i18n="onboarding.create" style="--entry-delay: 0.62s;">Créer mon espace</button>
                     <button id="onboarding-cancel" type="button"
                         class="btn-secondary btn-block onboarding-cancel hidden" data-i18n="common.cancel">Annuler</button>
                 </form>
@@ -135,7 +166,7 @@
     <main id="dashboard-view" class="container main-layout hidden">
         <p id="welcome-message" class="dashboard-welcome"></p>
 
-        <!-- SECTION 1 : CARTE OBJECTIF D'ÉPARGNE (HERO CARD) -->
+        <!-- Cette carte porte la cible principale, la progression issue du solde net et les contrôles de modification de l’objectif. -->
         <section class="card goal-card animate-enter" style="--delay: 0.05s;" aria-labelledby="goal-section-title">
             <div class="goal-header">
                 <div>
@@ -186,7 +217,67 @@
             <p id="milestone-message" class="milestone-message hidden" role="status" aria-live="polite"></p>
         </section>
 
-        <!-- SECTION 2 : CARTES DE RÉSUMÉ FINANCIER -->
+        <!-- Ce bouton ouvre ou replie les réglages, indicateurs et conseils d’épargne afin de garder l’accueil principal léger. -->
+        <div class="savings-plan-access">
+            <button id="savings-plan-toggle" class="btn-secondary savings-plan-toggle" type="button"
+                aria-expanded="false" aria-controls="savings-plan-panel">
+                <span id="savings-plan-toggle-label" data-i18n="savings.openPlan">Afficher le plan d’épargne</span>
+                <svg class="savings-plan-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="savings-plan-panel" class="savings-plan-panel hidden">
+            <!-- Le taux s’applique aux revenus cumulés, tandis que la date pilote le rythme restant jusqu’à l’objectif. -->
+            <section class="card savings-plan-card" data-scroll-reveal aria-labelledby="savings-plan-title">
+                <h2 id="savings-plan-title" data-i18n="savings.settingsTitle">Ton plan d’épargne</h2>
+                <div class="savings-plan-grid">
+                    <form id="savings-rate-form" class="savings-control" novalidate>
+                        <label for="dashboard-savings-rate" data-i18n="savings.rateLabel">Part des revenus à épargner (%)</label>
+                        <div class="rate-presets" role="group" data-i18n-aria-label="savings.ratePresetsLabel"
+                            aria-label="Choisir un taux d’épargne">
+                            <button class="rate-preset" type="button" data-rate-target="dashboard-savings-rate" data-rate="10">10 %</button>
+                            <button class="rate-preset" type="button" data-rate-target="dashboard-savings-rate" data-rate="20">20 %</button>
+                            <button class="rate-preset" type="button" data-rate-target="dashboard-savings-rate" data-rate="30">30 %</button>
+                        </div>
+                        <div class="rate-input-row">
+                            <input id="dashboard-savings-rate" type="number" min="0" max="100" step="1" value="20"
+                                inputmode="numeric" required aria-describedby="savings-rate-error" />
+                            <button class="btn-secondary" type="submit" data-i18n="common.save">Enregistrer</button>
+                        </div>
+                        <small id="savings-rate-error" class="error-msg" role="alert"></small>
+                        <p class="summary-sub" data-i18n="savings.rateHint">Le montant cible est calculé sur l’ensemble de tes revenus enregistrés.</p>
+                        <p id="savings-rate-target" class="savings-metric" aria-live="polite"></p>
+                        <p id="savings-rate-progress" class="summary-sub" aria-live="polite"></p>
+                    </form>
+                    <form id="deadline-form" class="savings-control" novalidate>
+                        <label for="dashboard-deadline" data-i18n="savings.deadlineLabel">Date limite de l’objectif</label>
+                        <div class="rate-input-row">
+                            <input id="dashboard-deadline" type="date" />
+                            <button class="btn-secondary" type="submit" data-i18n="common.save">Enregistrer</button>
+                        </div>
+                        <p id="deadline-summary" class="summary-sub" aria-live="polite"></p>
+                        <p id="deadline-daily" class="summary-sub" aria-live="polite"></p>
+                        <p id="deadline-weekly" class="summary-sub" aria-live="polite"></p>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Cette section reste visible en permanence; seul son message de priorité varie selon le taux, les dépenses et la date limite. -->
+        <section class="card savings-advice-card" data-scroll-reveal aria-labelledby="savings-advice-title">
+            <h2 id="savings-advice-title" data-i18n="savings.adviceTitle">Conseils pour garder le cap</h2>
+            <p id="savings-advice-status" class="advice-status" role="status" aria-live="polite"></p>
+            <ul class="savings-advice-list">
+                <li data-i18n="savings.adviceRule">Repère 50/30/20 : répartis tes revenus entre besoins, envies et épargne.</li>
+                <li data-i18n="savings.adviceAutomate">Automatise un virement vers ton épargne dès qu’un revenu arrive.</li>
+                <li data-i18n="savings.adviceVariable">Surveille les dépenses variables et ajuste-les avant qu’elles ne dépassent ton budget.</li>
+                <li data-i18n="savings.adviceDeadline">À l’approche de l’échéance, vérifie chaque semaine le montant qu’il reste à mettre de côté.</li>
+            </ul>
+        </section>
+
+        <!-- Les totaux calculés à partir des transactions donnent un aperçu immédiat du solde, des revenus et des dépenses. -->
         <section class="summary-grid" data-i18n-aria-label="summary.label" aria-label="Résumé financier">
             <article class="card summary-card" data-scroll-reveal>
                 <div class="summary-header-row">
@@ -228,7 +319,7 @@
             </article>
         </section>
 
-        <!-- Bouton d’accès à la section du convertisseur de devises -->
+        <!-- Le convertisseur reste accessible à la demande afin de ne pas alourdir le résumé budgétaire initial. -->
         <div class="converter-access">
             <button id="converter-toggle" class="btn-primary" type="button" aria-expanded="false"
                 aria-controls="converter-section">
@@ -236,7 +327,7 @@
             </button>
         </div>
 
-        <!-- Section du convertisseur, affichée à la demande -->
+        <!-- Les trois champs synchronisés affichent une conversion indicative; le bouton d’inversion échange les devises sélectionnées. -->
         <section id="converter-section" class="card converter-card hidden" data-scroll-reveal aria-labelledby="converter-title">
             <div class="converter-header">
                 <div>
@@ -274,7 +365,7 @@
             </div>
         </section>
 
-        <!-- SECTION 3 : GRAPHIQUE DE RÉPARTITION DES DÉPENSES (CANVAS NATIF) -->
+        <!-- Le canevas résume les dépenses par catégorie et sa légende générée côté client conserve un équivalent textuel. -->
         <section class="card chart-section" data-scroll-reveal aria-labelledby="chart-title">
             <div class="chart-header">
                 <h3 id="chart-title" data-i18n="chart.title">Répartition des dépenses par catégorie</h3>
@@ -293,10 +384,10 @@
             </div>
         </section>
 
-        <!-- SECTION 4 : FORMULAIRE ET HISTORIQUE (2 COLONNES SUR DESKTOP) -->
+        <!-- Le formulaire de transaction et l’historique partagent une grille desktop, puis s’empilent sur tablette et mobile. -->
         <div class="workspace-grid">
 
-            <!-- Colonne Gauche : Formulaire d'ajout -->
+            <!-- Cette colonne recueille une opération et affiche les validations ainsi qu’une suggestion d’épargne non contraignante. -->
             <section id="new-transaction-section" class="card form-card" data-scroll-reveal
                 aria-labelledby="form-title" tabindex="-1">
                 <h3 id="form-title" data-i18n="transaction.title">Nouvelle transaction</h3>
@@ -356,12 +447,14 @@
                         <input type="date" id="tx-date" required />
                         <small id="error-date" class="error-msg"></small>
                     </div>
+                    <!-- Le montant suggéré est une aide au moment de saisir un revenu; il ne modifie pas automatiquement la transaction. -->
+                    <p id="income-savings-suggestion" class="income-savings-suggestion hidden" role="status" aria-live="polite"></p>
 
                     <button type="submit" class="btn-primary btn-block" data-i18n="transaction.submit">Ajouter la transaction</button>
                 </form>
             </section>
 
-            <!-- Colonne Droite : Historique & Filtres -->
+            <!-- Cette colonne filtre les opérations conservées et permet leur suppression sans quitter le tableau de bord. -->
             <section class="card history-card" data-scroll-reveal aria-labelledby="history-title">
                 <div class="history-header">
                     <h3 id="history-title" data-i18n="history.title">Historique des opérations</h3>
@@ -394,9 +487,8 @@
         </div>
     </main>
 
-    <!-- Script logique de l'application -->
-    <script src="js/i18n.js"></script>
-    <script src="script.js"></script>
+    <!-- Le module principal importe directement les fonctions de traduction et initialise les interactions après analyse du document. -->
+    <script type="module" src="script.js"></script>
 </body>
 
 </html>
